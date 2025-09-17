@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Event Countdown & Quotes</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e0f7fa, #fce4ec);
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: start;
+    }
+    h2 {
+      margin-top: 25px;
+      color: #444;
+    }
+    .box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 15px 0;
+      width: 100%;
+      max-width: 420px;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    button {
+      padding: 10px 22px;
+      margin: 8px 5px;
+      border: none;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: 25px;
+      cursor: pointer;
+      background: linear-gradient(45deg, #ff6f61, #d500f9);
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    button:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+    #popup {
+      display: none;
+      position: fixed;
+      inset: 0;
+      backdrop-filter: blur(4px);
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #popupContent {
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      width: 85%;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <h2>New Year Countdown</h2>
+  <div id="countBox" class="box">Loading...</div>
+  <button onclick="switchTimer()">Start / Pause</button>
+
+  <h2>Motivational Quotes</h2>
+  <div id="quoteBox" class="box">Loading...</div>
+  <button onclick="prevQ()">Previous</button>
+  <button onclick="nextQ()">Next</button>
+
+  <div id="popup">
+    <div id="popupContent">
+      <p>Welcome! Stay positive and motivated </p>
+      <button onclick="hidePopup()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    let nextYear = new Date(new Date().getFullYear() + 1, 0, 1);
+    let isActive = false;
+    let timer;
+
+    function addZero(n){ return n < 10 ? "0" + n : n; }
+
+    function refreshCountdown() {
+      let now = new Date();
+      let sec = Math.floor((nextYear - now) / 1000);
+
+      if (sec <= 0) {
+        document.getElementById("countBox").innerText = "🎊 Happy New Year!";
+        clearInterval(timer);
+        isActive = false;
+        return;
+      }
+
+      let d = Math.floor(sec / 86400);
+      let h = Math.floor((sec % 86400) / 3600);
+      let m = Math.floor((sec % 3600) / 60);
+      let s = sec % 60;
+
+      document.getElementById("countBox").innerText =
+        `${d} Days ${addZero(h)}:${addZero(m)}:${addZero(s)}`;
+    }
+
+    function switchTimer() {
+      if (isActive) {
+        clearInterval(timer);
+        isActive = false;
+      } else {
+        refreshCountdown();
+        timer = setInterval(refreshCountdown, 1000);
+        isActive = true;
+      }
+    }
+
+    refreshCountdown();
+    const quoteList = [
+      "Push yourself, because no one else is going to do it for you.",
+      "Great things never come from comfort zones.",
+      "Dream it. Wish it. Do it.",
+      "Don’t stop until you’re proud.",
+      "Success doesn’t just find you. You have to go out and get it."
+    ];
+    let qIndex = 0;
+
+    function renderQuote() {
+      document.getElementById("quoteBox").innerText = quoteList[qIndex];
+    }
+    function nextQ() {
+      qIndex = (qIndex + 1) % quoteList.length;
+      renderQuote();
+    }
+    function prevQ() {
+      qIndex = (qIndex - 1 + quoteList.length) % quoteList.length;
+      renderQuote();
+    }
+
+    setInterval(nextQ, 5000);
+    renderQuote();
+
+    function showPopup(){ document.getElementById("popup").style.display = "flex"; }
+    function hidePopup(){ document.getElementById("popup").style.display = "none"; }
+
+    setTimeout(showPopup, 4000);
+  </script>
+
+</body>
+</html>
